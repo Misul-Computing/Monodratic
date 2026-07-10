@@ -1,0 +1,84 @@
+{
+  "config": {
+    "block_size": 16,
+    "bucket_capacity": 64,
+    "codes": 16,
+    "lengths": [
+      4096,
+      8192,
+      16384,
+      32768
+    ],
+    "local_blocks": 1,
+    "probes": 8,
+    "query_chunk_size": 128,
+    "repetitions": 3,
+    "routing_dim": 16,
+    "seed": 19,
+    "selected_blocks": 8,
+    "subspaces": 2,
+    "warmups": 1
+  },
+  "constant_workspace": true,
+  "fitted_exponent": 0.9925121068954468,
+  "input_distribution": "round_robin_balanced_addresses",
+  "pass": true,
+  "rows": [
+    {
+      "addresses_probed": 31616,
+      "causal": true,
+      "max_bucket_load": 1,
+      "maximum_seconds": 0.04361829100525938,
+      "median_seconds": 0.043356374982977286,
+      "minimum_seconds": 0.0431889159954153,
+      "overflow_count": 0,
+      "posting_slots_materialized": 2097152,
+      "search_rows": 3952,
+      "tokens": 4096,
+      "valid_posting_entries": 16490,
+      "workspace_bytes": 4980736
+    },
+    {
+      "addresses_probed": 64384,
+      "causal": true,
+      "max_bucket_load": 2,
+      "maximum_seconds": 0.0873700829979498,
+      "median_seconds": 0.0872155420074705,
+      "minimum_seconds": 0.08719925000332296,
+      "overflow_count": 0,
+      "posting_slots_materialized": 4194304,
+      "search_rows": 8048,
+      "tokens": 8192,
+      "valid_posting_entries": 65686,
+      "workspace_bytes": 4980736
+    },
+    {
+      "addresses_probed": 129920,
+      "causal": true,
+      "max_bucket_load": 4,
+      "maximum_seconds": 0.1721027079911437,
+      "median_seconds": 0.171178290998796,
+      "minimum_seconds": 0.17068641699734144,
+      "overflow_count": 0,
+      "posting_slots_materialized": 8388608,
+      "search_rows": 16240,
+      "tokens": 16384,
+      "valid_posting_entries": 262661,
+      "workspace_bytes": 4980736
+    },
+    {
+      "addresses_probed": 260992,
+      "causal": true,
+      "max_bucket_load": 8,
+      "maximum_seconds": 0.3433652920066379,
+      "median_seconds": 0.3430473750049714,
+      "minimum_seconds": 0.34206562498002313,
+      "overflow_count": 0,
+      "posting_slots_materialized": 16777216,
+      "search_rows": 32624,
+      "tokens": 32768,
+      "valid_posting_entries": 1049550,
+      "workspace_bytes": 4980736
+    }
+  ]
+}

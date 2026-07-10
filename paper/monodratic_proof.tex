@@ -1,0 +1,381 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=0.82in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{MisulInk}{HTML}{171E2B}
+\definecolor{MisulBlue}{HTML}{0866C6}
+\definecolor{MisulGray}{HTML}{687386}
+\definecolor{RuleGray}{HTML}{D7DCE2}
+\definecolor{PanelGray}{HTML}{F5F7FA}
+
+\newcommand{\misulmark}[1]{\begin{tikzpicture}[x=#1cm,y=#1cm,baseline=0.2ex]
+    \fill[MisulInk]
+      (5,0) -- (5,12) arc (180:0:6) arc (180:0:6)
+      -- (29,0) -- (22,0) -- (22,9) arc (0:180:2.5)
+      -- (17,0) -- (12,0) -- (12,12) arc (0:180:1)
+      -- (10,0) -- cycle;
+  \end{tikzpicture}}
+\newcommand{\misulfooter}{\misulmark{0.016}\hspace{0.38em}\footnotesize Misul Computing}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=MisulBlue,
+  citecolor=MisulBlue,
+  urlcolor=MisulBlue,
+  pdftitle={Monodratic: A Sparse Attention Architecture with Learned Product-Hash Routing},
+  pdfauthor={Deyan Todorov}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Monodratic proof report}
+\fancyhead[R]{\small Misul Computing}
+\fancyfoot[L]{\misulfooter}
+\fancyfoot[R]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyhead[L]{\small Monodratic proof report}
+  \fancyhead[R]{\small Misul Computing}
+  \fancyfoot[L]{\misulfooter}
+  \fancyfoot[R]{\footnotesize\thepage}
+  \renewcommand{\headrulewidth}{0.35pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0.2em}
+\setlist{nosep,leftmargin=*}
+\raggedbottom
+
+\begin{document}
+
+\begin{center}
+  \misulmark{0.075}\par
+  \vspace{0.55em}
+  {\LARGE\bfseries Monodratic: A Sparse Attention Architecture with Learned Product-Hash Routing\par}
+  \vspace{0.7em}
+  {\large Misul Computing\par}
+  \vspace{0.18em}
+  {\normalsize Deyan Todorov\par}
+  \vspace{0.25em}
+  {\small Technical report, 10 July 2026\par}
+\end{center}
+
+\vspace{0.65em}
+\noindent\textbf{Abstract.}
+Monodratic is a stateless attention mixer based on causal product-hash routing and exact softmax over selected source blocks. The report measures learned non-bypass routing, counterfactual access controls, agreement with a dense selected-mask oracle, and finite-range packed routing time. On 768 associative-recall answers across three seeds, routed width 2 of 5 produces 763 correct answers, giving 0.9935 mean accuracy and 0.9805 minimum accuracy. The all-eligible donor and a target-forced route under the unchanged R2 maximum both produce 768 correct answers. The smallest per-seed margins are 0.3008 over an untrained router of the same width and 0.7813 over local-only attention. Every learned-R2 evaluation batch uses the sparse search path, records zero overflow, and agrees with the selected-mask oracle within $1.43\times10^{-6}$. A packed CPU implementation scales from 4,096 to 32,768 tokens with a fitted timing exponent of 0.993. These measurements support component correctness on the stated tasks. They do not measure natural-language quality, asymptotic linear construction, or fused-kernel speed.
+
+\section{Purpose}
+
+Monodratic receives a normalized residual stream, computes a sparse attention delta, and returns a tensor of the same shape. Residual updates, feed-forward layers, embeddings, output heads, and inference scheduling remain outside the component.
+
+The contribution consists of three parts:
+
+\begin{enumerate}
+  \item a state-free \code{[B,T,D] -> [B,T,D]} mixer interface;
+  \item post-RoPE product routing with bounded postings, causal query-time filtering, and explicit overflow;
+  \item learned non-bypass retrieval with oracle agreement and measured finite-range scaling.
+\end{enumerate}
+
+\section{Mixer contract}
+
+Let $X\in\mathbb{R}^{B\times T\times D}$ be a normalized residual stream. Monodratic owns only the attention delta:
+\begin{equation}
+  \Delta X,\mathcal{A}=\operatorname{MonoMix}(X),
+  \qquad \Delta X\in\mathbb{R}^{B\times T\times D},
+\end{equation}
+where $\mathcal{A}$ is optional auxiliary data containing router loss, selected block identifiers, counters, and overflow. A caller may add the returned delta to its residual stream. Normal calls return a tensor. Training and audit calls request auxiliary output explicitly. No token-step or inference-state interface is part of this report.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=2.2mm,
+  box/.style={draw=RuleGray,fill=PanelGray,rounded corners=1.5pt,minimum height=7.5mm,minimum width=0.58\textwidth,align=center,font=\small},
+  own/.style={box,draw=MisulBlue,very thick,fill=white},
+  arr/.style={-{Latex[length=2mm]},semithick,draw=MisulGray}
+]
+  \node[box] (input) {normalized input $X$};
+  \node[box,below=of input] (qkv) {query, key, and value projections};
+  \node[box,below=of qkv] (rope) {rotary position encoding on query and key};
+  \node[own,below=of rope] (route) {PHI product routing with bounded postings};
+  \node[box,below=of route] (select) {selected remote blocks and guaranteed local blocks};
+  \node[own,below=of select] (softmax) {exact causal softmax on the selected source set};
+  \node[box,below=of softmax] (proj) {output projection};
+  \node[box,below=of proj] (output) {attention delta $\Delta X$};
+  \draw[arr] (input) -- (qkv);
+  \draw[arr] (qkv) -- (rope);
+  \draw[arr] (rope) -- (route);
+  \draw[arr] (route) -- (select);
+  \draw[arr] (select) -- (softmax);
+  \draw[arr] (softmax) -- (proj);
+  \draw[arr] (proj) -- (output);
+\end{tikzpicture}
+\caption{Monodratic data flow. The router chooses source blocks; attention over the chosen tokens remains exact.}
+\label{fig:flow}
+\end{figure}
+
+\section{Post-RoPE product routing}
+
+The mixer projects query, key, and value tensors for ordinary multi-head attention, then applies rotary position encoding to query and key features \cite{su2021rope}. Route features are taken from the post-RoPE geometry:
+\begin{align}
+  \widetilde Q &= \operatorname{RoPE}(Q), &
+  \widetilde K &= \operatorname{RoPE}(K),\\
+  r_q &= W_q\operatorname{vec}(\widetilde Q), &
+  r_k &= W_k\operatorname{vec}(\widetilde K).
+\end{align}
+Separate learned maps encode query and key route features from the same $D$-wide post-RoPE tensors.
+
+Each route vector is split into $m$ subspaces. Codebooks assign one code per subspace, following the product-code decomposition used in nearest-neighbor search \cite{jegou2011product}. A product address is the mixed-radix composition of those codes. Complete source blocks are represented by normalized mean key-route features. Each block identifier is written to one bounded posting. Search rejects block identifiers beyond each query's remote causal limit before scoring. Every posting has terminal capacity $U$. A write beyond $U$ increments an explicit overflow counter. There is no rescue scan.
+
+For each query, the router enumerates $P$ product addresses, reads candidate block identifiers from their postings, reranks the stored block features, and keeps $R$ remote blocks. Local blocks are added separately. The packed implementation reduces candidate scores in fixed $P\times U$ segments. It does not allocate a score table over every context block.
+
+The reference index builder scans block assignments for each of the $A=C^m$ product addresses, giving $O(AB)$ work for $B$ source blocks. The reported geometry fixes $A$, so build work is linear in $B$ within that configuration. Timing claims are limited to the measured token range.
+
+\section{Exact selected attention}
+
+Let $S_t$ be the union of selected remote tokens and guaranteed local tokens available to query $t$. The output is causal softmax restricted to $S_t$:
+\begin{equation}
+  y_t=\sum_{j\in S_t}
+  \frac{\exp(\widetilde q_t^\top\widetilde k_j/\sqrt{d_h})}
+       {\sum_{\ell\in S_t}\exp(\widetilde q_t^\top\widetilde k_\ell/\sqrt{d_h})}
+  v_j.
+\end{equation}
+No value summary replaces selected source values. Each attention head reads the original key and value vectors from the selected blocks.
+
+If every remotely eligible block fits within $R$, address lookup is bypassed and the eligible remote block identifiers are emitted in canonical order. Attention still uses the selected-block path. This exact shortcut does not demonstrate sparse retrieval. The learned experiment fixes $R$ below the eligible width and requires nonzero probes, posting reads, and non-bypass rows.
+
+\section{Proof conditions}
+
+The reported result must satisfy every condition in \cref{tab:contract}.
+
+\begin{table}[H]
+\centering
+\caption{Acceptance conditions.}
+\label{tab:contract}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.19\textwidth}X@{}}
+\toprule
+Condition & Required observation \\
+\midrule
+Sparse route & $R$ below eligible width, nonzero probes and postings, zero overflow, and no whole-call dense fallback \\
+Numerical & Selected attention agrees with a dense selected-mask oracle \\
+Training & Learned routing beats an equally wide untrained router and local-only controls on every seed \\
+Diagnosis & All-eligible donor, all-eligible trained, and unchanged-maximum-R2 target-forced controls are reported \\
+Scaling & Route checks pass at every measured length and the timing fit is limited to that range \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Learned sparse route}
+\label{sec:mqar}
+
+The non-bypass experiment uses multi-query associative recall, a controlled test of exact retrieval \cite{arora2023zoology}. A dense donor is trained first and supplies the non-router weight initialization. The router then receives supervised target-block training from the synthetic task labels. Joint training uses task cross-entropy plus 0.1 times the combined attention-derived router objective and supervised target-block loss. Evaluation uses separately generated batches with evaluation seeds distinct from training seeds.
+
+Sequences contain six blocks. At the latest queries, five remote blocks are eligible and PHI selects two. The local-only control uses identical non-router weights and no remote route. The untrained-router control uses the same remote width and identical non-router weights. The all-eligible trained control reuses the final sparse-trained weights. The target-forced control retains a maximum width of 2 and fills or replaces the final remote slot only when the labeled target block is absent.
+
+\begin{table}[H]
+\centering
+\caption{Associative-recall configuration.}
+\label{tab:mqar-config}
+\small
+{\renewcommand{\arraystretch}{0.86}
+\begin{tabularx}{0.72\textwidth}{@{}Xr@{}}
+\toprule
+Field & Value \\
+\midrule
+Seeds & 1, 2, 3 \\
+Sequence length & 12 \\
+Batch size & 16 \\
+Evaluation batches & 4 \\
+Model width & 32 \\
+Attention heads & 2 \\
+Layers & 2 \\
+Vocabulary size & 9 \\
+Selected blocks & 2 \\
+Maximum eligible blocks & 5 \\
+Router-only steps & 120 \\
+Dense-donor steps & 300 \\
+Joint-training steps & 200 \\
+Learning rate & 0.003 \\
+Router loss weight & 0.1 \\
+Product subspaces & 1 \\
+Codes per subspace & 4 \\
+Probed addresses & 2 \\
+Posting capacity & 16 \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.84\textwidth,
+  height=0.34\textwidth,
+  xmin=0,xmax=104,
+  ymin=0.45,ymax=3.55,
+  xtick={0,20,40,60,80,100},
+  ytick={1,2,3},
+  yticklabels={local only,untrained router,learned PHI R2},
+  xlabel={evaluation accuracy (percent)},
+  axis line style={draw=MisulGray},
+  tick label style={font=\small},
+  label style={font=\small},
+  xmajorgrids=true,
+  grid style={draw=RuleGray},
+  clip=false
+]
+  \addplot[color=MisulBlue,semithick] coordinates {(98.05,3) (100.00,3)};
+  \addplot[only marks,mark=o,mark size=3pt,very thick,color=MisulBlue,fill=white] coordinates {(100.00,3) (98.05,3) (100.00,3)};
+  \addplot[only marks,mark=diamond*,mark size=4pt,color=MisulBlue] coordinates {(99.35,3)};
+  \addplot[color=MisulGray,semithick] coordinates {(39.06,2) (67.97,2)};
+  \addplot[only marks,mark=o,mark size=3pt,very thick,color=MisulGray,fill=white] coordinates {(39.06,2) (67.97,2) (58.98,2)};
+  \addplot[only marks,mark=diamond*,mark size=4pt,color=MisulGray] coordinates {(55.34,2)};
+  \addplot[color=MisulGray,semithick] coordinates {(17.19,1) (21.88,1)};
+  \addplot[only marks,mark=o,mark size=3pt,very thick,color=MisulGray,fill=white] coordinates {(19.92,1) (17.19,1) (21.88,1)};
+  \addplot[only marks,mark=diamond*,mark size=4pt,color=MisulGray] coordinates {(19.66,1)};
+  \node[anchor=south east,font=\small,text=MisulBlue] at (axis cs:99.35,3.10) {mean 99.35};
+  \node[anchor=south,font=\small,text=MisulGray] at (axis cs:55.34,2.10) {mean 55.34};
+  \node[anchor=south,font=\small,text=MisulGray] at (axis cs:19.66,1.10) {mean 19.66};
+\end{axis}
+\end{tikzpicture}
+\caption{Associative-recall evaluation accuracy. Open circles show seed results; filled diamonds show means. The learned route selects 2 of 5 eligible remote blocks.}
+\label{fig:mqar}
+\end{figure}
+
+PHI produces 763 correct answers from 768 evaluation targets, giving 0.9935 mean accuracy and 0.9805 minimum accuracy. Its smallest per-seed advantage is 0.3008 over the untrained router and 0.7813 over local-only attention. The labeled target block is present in 643 of 768 first-layer routes and 753 of 768 final-layer routes.
+
+Forcing the labeled target under the same maximum R2 budget in both layers produces 768 correct answers, recovering all five observed errors without increasing the maximum attention width. The all-eligible donor also produces 768 correct answers. Applying all-eligible attention to the final sparse-trained weights produces 739 correct answers; this counterfactual changes the attended distribution and is not treated as an upper bound.
+
+Each seed contributes 768 non-bypass search rows and 1,536 address probes, distinct from the 256 answer targets per seed. Valid causal posting entries are 1,498, 1,642, and 2,075, while 49,152 fixed posting slots are materialized per seed. Overflow is zero.
+
+\begin{table}[H]
+\centering
+\caption{Associative-recall controls on identical evaluation batches.}
+\label{tab:mqar-controls}
+\small
+\begin{tabularx}{0.78\textwidth}{@{}Xrr@{}}
+\toprule
+Control & Correct / total & Accuracy \\
+\midrule
+Learned R2 & 763 / 768 & 0.9935 \\
+Target-forced R2 & 768 / 768 & 1.0000 \\
+All-eligible donor & 768 / 768 & 1.0000 \\
+All-eligible trained weights & 739 / 768 & 0.9622 \\
+Untrained router, R2 & 425 / 768 & 0.5534 \\
+Local only & 151 / 768 & 0.1966 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Selected-mask oracle}
+
+For each sparse forward pass, an independent reference computes dense token scores and masks them to the exact blocks selected by PHI. The reference then applies causal softmax over the surviving tokens. It uses the same query, key, and value tensors but does not use the packed attention dispatch.
+
+Across the three learned-R2 proof seeds, the maximum absolute output difference is $1.43\times10^{-6}$. This verifies the selected-set attention calculation; it does not measure whether the router selected the best blocks. Answer accuracy, target-block hits, and the unchanged-maximum-R2 forced-target control provide separate measurements.
+
+\section{Finite-range packed scaling}
+
+The packed measurement includes index build and non-bypass search at 4K, 8K, 16K, and 32K tokens on four CPU threads. Each length uses one warm-up and three timed repetitions. The geometry is fixed: block size 16, routing width 16, two product subspaces, 16 codes per subspace, eight probes, posting capacity 64, eight selected blocks, one local block, and query chunks of 128. Every length checks causality, fixed workspace, non-bypass execution, and zero overflow.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\textwidth,
+  height=0.30\textwidth,
+  symbolic x coords={4K,8K,16K,32K},
+  xtick=data,
+  ymin=0,ymax=390,
+  ytick={0,100,200,300},
+  xlabel={tokens},
+  ylabel={index build and search time (ms)},
+  axis line style={draw=MisulGray},
+  tick label style={font=\small},
+  label style={font=\small},
+  ymajorgrids=true,
+  grid style={draw=RuleGray},
+  nodes near coords,
+  point meta=explicit symbolic,
+  every node near coord/.append style={font=\scriptsize,anchor=south,text=MisulBlue},
+  clip=false
+]
+  \addplot[color=MisulBlue,very thick,mark=*,mark size=3pt] coordinates {
+    (4K,43.356) [43.4]
+    (8K,87.216) [87.2]
+    (16K,171.178) [171.2]
+    (32K,343.047) [343.0]
+  };
+  \draw[MisulBlue,semithick] (axis cs:4K,43.189) -- (axis cs:4K,43.618);
+  \draw[MisulBlue,semithick] (axis cs:8K,87.199) -- (axis cs:8K,87.370);
+  \draw[MisulBlue,semithick] (axis cs:16K,170.686) -- (axis cs:16K,172.103);
+  \draw[MisulBlue,semithick] (axis cs:32K,342.066) -- (axis cs:32K,343.365);
+  \node[anchor=north west,fill=white,draw=RuleGray,rounded corners=1pt,inner sep=4pt,font=\small] at (axis cs:4K,378) {fitted exponent: 0.993};
+\end{axis}
+\end{tikzpicture}
+\caption{Packed routing time over the measured range. Points are medians of three timed runs; whiskers show the full observed range.}
+\label{fig:scaling}
+\end{figure}
+
+Eight times more tokens require 7.91 times the median time. The fitted exponent is 0.993 over the measured range. Inputs use a constructed round-robin assignment that balances blocks across addresses. The fixed-address builder costs $O(AB)$ for $A$ product addresses and $B$ source blocks; $A$ is fixed here. Peak named-tensor workspace is 4,980,736 bytes at every measured length; this is not an allocator or resident-set peak.
+
+\section{Quantitative summary}
+
+\begin{table}[H]
+\centering
+\caption{Reported measurements.}
+\label{tab:results}
+\small
+\begin{tabularx}{\textwidth}{@{}Xr l@{}}
+\toprule
+Measurement & Result & Scope \\
+\midrule
+Associative-recall accuracy & 0.9935 mean, 0.9805 min & 763 / 768 correct \\
+Target-forced R2 accuracy & 1.0000 & 768 / 768 correct \\
+All-eligible donor accuracy & 1.0000 & 768 / 768 correct \\
+Margin over untrained router & 0.3008 min & per seed \\
+Margin over local-only attention & 0.7813 min & per seed \\
+Final-layer target-block hits & 753 / 768 & evaluation targets \\
+Non-bypass rows & 768 & per seed \\
+Selected-mask oracle error & $1.43\times10^{-6}$ max & output absolute error \\
+Overflow & 0 & learned route and scaling \\
+Packed timing exponent & 0.993 & 4K to 32K tokens \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The experiments use Python 3.12.13 and PyTorch 2.12.1. CPU timing uses four threads and explicit CPU tensors. The measured host runs Darwin on arm64 with 15 logical CPUs and 24 GiB of physical memory. Timings will differ across machines; the route geometry and correctness checks remain unchanged.
+
+\section{Limits}
+
+The associative-recall task is synthetic and short. The packed implementation is portable PyTorch rather than a fused kernel. The workspace estimate does not measure allocator peak. Position-offset invariance and adversarial cross-group isolation remain open tests. No reported result supports a general language-model quality or deployment-speed claim.
+
+\section{Conclusion}
+
+Monodratic meets the reported checks. Learned R2 routing produces 763 correct answers from 768 targets, and target forcing under the unchanged R2 maximum recovers the remaining five errors. Selected attention matches the dense selected-mask oracle, and packed routing remains close to linear from 4K to 32K tokens under the measured balanced condition. Evaluation as part of a complete language model remains separate work.
+
+\small
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

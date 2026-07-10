@@ -1,0 +1,21 @@
+{
+  "dependency_lock": {
+    "package_count": 39,
+    "pass": true
+  },
+  "import_closure": [
+    "monodratic",
+    "monodratic.core"
+  ],
+  "mps_execution": true,
+  "pass": true,
+  "python": "3.12.13",
+  "python_comment_tokens": 0,
+  "release_version": "0.1.0",
+  "result_artifacts_generated_directly": true,
+  "pytest": {
+    "pass": true,
+    "test_count": 15
+  },
+  "torch": "2.12.1"
+}

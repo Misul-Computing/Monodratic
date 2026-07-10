@@ -1,0 +1,1031 @@
+{
+  "acceptance": {
+    "contingencies_conserved": true,
+    "dense_donor_accuracy": true,
+    "forced_target_accuracy": true,
+    "forced_target_complete": true,
+    "forced_target_width": true,
+    "learned_accuracy": true,
+    "local_margin": true,
+    "non_bypass": true,
+    "selected_mask_oracle": true,
+    "untrained_router_margin": true,
+    "zero_overflow": true
+  },
+  "config": {
+    "batch_size": 16,
+    "block_size": 2,
+    "bucket_capacity": 16,
+    "codes": 4,
+    "d_model": 32,
+    "dense_donor_training_query_targets_per_seed": 19200,
+    "evaluation_batches": 4,
+    "evaluation_query_targets_per_seed": 256,
+    "joint_steps": 200,
+    "joint_training_query_targets_per_seed": 12800,
+    "learning_rate": 0.003,
+    "local_blocks": 1,
+    "max_selected_mask_oracle_error": 1e-05,
+    "maximum_remote_eligible_blocks": 5,
+    "min_control_margin": 0.2,
+    "min_dense_donor_accuracy": 0.95,
+    "min_forced_target_accuracy": 0.95,
+    "min_learned_accuracy": 0.95,
+    "n_heads": 2,
+    "n_layers": 2,
+    "pair_count": 4,
+    "probes": 2,
+    "query_count": 4,
+    "router_loss_weight": 0.1,
+    "router_only_training_query_targets_per_seed": 7680,
+    "router_steps": 120,
+    "routing_dim": 8,
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "selected_blocks": 2,
+    "sequence_length": 12,
+    "subspaces": 1,
+    "teacher_steps": 300,
+    "vocab_size": 9
+  },
+  "pass": true,
+  "pooled": {
+    "all_eligible_trained": {
+      "accuracy": 0.9622395833333334,
+      "correct": 739,
+      "total": 768
+    },
+    "dense_donor": {
+      "accuracy": 1.0,
+      "correct": 768,
+      "total": 768
+    },
+    "forced_target_r2": {
+      "accuracy": 1.0,
+      "correct": 768,
+      "total": 768
+    },
+    "learned_r2": {
+      "accuracy": 0.9934895833333334,
+      "correct": 763,
+      "total": 768
+    },
+    "local_only": {
+      "accuracy": 0.19661458333333334,
+      "correct": 151,
+      "total": 768
+    },
+    "untrained_router": {
+      "accuracy": 0.5533854166666666,
+      "correct": 425,
+      "total": 768
+    }
+  },
+  "rows": [
+    {
+      "all_eligible_gain": 0.0,
+      "all_eligible_trained": {
+        "accuracy": 1.0,
+        "accuracy_given_hit": 1.0,
+        "accuracy_given_miss": null,
+        "addresses_probed": 0,
+        "correct": 256,
+        "correct_hit_contingency_by_layer": [
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": null,
+            "conserved": true,
+            "hit_correct": 256,
+            "hit_wrong": 0,
+            "layer": 0,
+            "miss_correct": 0,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 1.0,
+            "target_block_hits": 256,
+            "target_block_total": 256
+          },
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": null,
+            "conserved": true,
+            "hit_correct": 256,
+            "hit_wrong": 0,
+            "layer": 1,
+            "miss_correct": 0,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 1.0,
+            "target_block_hits": 256,
+            "target_block_total": 256
+          }
+        ],
+        "forced_target": false,
+        "overflow_count": 0,
+        "posting_slots_materialized": 49152,
+        "remote_selected_blocks": 64,
+        "search_rows": 0,
+        "selected_mask_oracle_max_error": 9.834766387939453e-07,
+        "target_block_hit_rate": 1.0,
+        "target_block_hit_rate_by_layer": [
+          1.0,
+          1.0
+        ],
+        "target_block_hits": 256,
+        "target_block_total": 256,
+        "total": 256,
+        "valid_posting_entries": 0
+      },
+      "dense_donor": {
+        "accuracy": 1.0,
+        "accuracy_given_hit": 1.0,
+        "accuracy_given_miss": null,
+        "addresses_probed": 0,
+        "correct": 256,
+        "correct_hit_contingency_by_layer": [
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": null,
+            "conserved": true,
+            "hit_correct": 256,
+            "hit_wrong": 0,
+            "layer": 0,
+            "miss_correct": 0,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 1.0,
+            "target_block_hits": 256,
+            "target_block_total": 256
+          },
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": null,
+            "conserved": true,
+            "hit_correct": 256,
+            "hit_wrong": 0,
+            "layer": 1,
+            "miss_correct": 0,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 1.0,
+            "target_block_hits": 256,
+            "target_block_total": 256
+          }
+        ],
+        "forced_target": false,
+        "overflow_count": 0,
+        "posting_slots_materialized": 49152,
+        "remote_selected_blocks": 64,
+        "search_rows": 0,
+        "selected_mask_oracle_max_error": 1.1920928955078125e-06,
+        "target_block_hit_rate": 1.0,
+        "target_block_hit_rate_by_layer": [
+          1.0,
+          1.0
+        ],
+        "target_block_hits": 256,
+        "target_block_total": 256,
+        "total": 256,
+        "valid_posting_entries": 0
+      },
+      "forced_target_gain": 0.0,
+      "forced_target_r2": {
+        "accuracy": 1.0,
+        "accuracy_given_hit": 1.0,
+        "accuracy_given_miss": null,
+        "addresses_probed": 1536,
+        "correct": 256,
+        "correct_hit_contingency_by_layer": [
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": null,
+            "conserved": true,
+            "hit_correct": 256,
+            "hit_wrong": 0,
+            "layer": 0,
+            "miss_correct": 0,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 1.0,
+            "target_block_hits": 256,
+            "target_block_total": 256
+          },
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": null,
+            "conserved": true,
+            "hit_correct": 256,
+            "hit_wrong": 0,
+            "layer": 1,
+            "miss_correct": 0,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 1.0,
+            "target_block_hits": 256,
+            "target_block_total": 256
+          }
+        ],
+        "forced_target": true,
+        "overflow_count": 0,
+        "posting_slots_materialized": 49152,
+        "remote_selected_blocks": 2,
+        "search_rows": 768,
+        "selected_mask_oracle_max_error": 9.5367431640625e-07,
+        "target_block_hit_rate": 1.0,
+        "target_block_hit_rate_by_layer": [
+          1.0,
+          1.0
+        ],
+        "target_block_hits": 256,
+        "target_block_total": 256,
+        "total": 256,
+        "valid_posting_entries": 1504
+      },
+      "learned_r2": {
+        "accuracy": 1.0,
+        "accuracy_given_hit": 1.0,
+        "accuracy_given_miss": null,
+        "addresses_probed": 1536,
+        "correct": 256,
+        "correct_hit_contingency_by_layer": [
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": 1.0,
+            "conserved": true,
+            "hit_correct": 158,
+            "hit_wrong": 0,
+            "layer": 0,
+            "miss_correct": 98,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 0.6171875,
+            "target_block_hits": 158,
+            "target_block_total": 256
+          },
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": null,
+            "conserved": true,
+            "hit_correct": 256,
+            "hit_wrong": 0,
+            "layer": 1,
+            "miss_correct": 0,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 1.0,
+            "target_block_hits": 256,
+            "target_block_total": 256
+          }
+        ],
+        "forced_target": false,
+        "overflow_count": 0,
+        "posting_slots_materialized": 49152,
+        "remote_selected_blocks": 2,
+        "search_rows": 768,
+        "selected_mask_oracle_max_error": 1.430511474609375e-06,
+        "target_block_hit_rate": 1.0,
+        "target_block_hit_rate_by_layer": [
+          0.6171875,
+          1.0
+        ],
+        "target_block_hits": 256,
+        "target_block_total": 256,
+        "total": 256,
+        "valid_posting_entries": 1498
+      },
+      "local_only": {
+        "accuracy": 0.19921875,
+        "accuracy_given_hit": null,
+        "accuracy_given_miss": 0.19921875,
+        "addresses_probed": 0,
+        "correct": 51,
+        "correct_hit_contingency_by_layer": [
+          {
+            "accuracy_given_hit": null,
+            "accuracy_given_miss": 0.19921875,
+            "conserved": true,
+            "hit_correct": 0,
+            "hit_wrong": 0,
+            "layer": 0,
+            "miss_correct": 51,
+            "miss_wrong": 205,
+            "target_block_hit_rate": 0.0,
+            "target_block_hits": 0,
+            "target_block_total": 256
+          },
+          {
+            "accuracy_given_hit": null,
+            "accuracy_given_miss": 0.19921875,
+            "conserved": true,
+            "hit_correct": 0,
+            "hit_wrong": 0,
+            "layer": 1,
+            "miss_correct": 51,
+            "miss_wrong": 205,
+            "target_block_hit_rate": 0.0,
+            "target_block_hits": 0,
+            "target_block_total": 256
+          }
+        ],
+        "forced_target": false,
+        "overflow_count": 0,
+        "posting_slots_materialized": 0,
+        "remote_selected_blocks": 0,
+        "search_rows": 0,
+        "selected_mask_oracle_max_error": 7.152557373046875e-07,
+        "target_block_hit_rate": 0.0,
+        "target_block_hit_rate_by_layer": [
+          0.0,
+          0.0
+        ],
+        "target_block_hits": 0,
+        "target_block_total": 256,
+        "total": 256,
+        "valid_posting_entries": 0
+      },
+      "margin_over_local": 0.80078125,
+      "margin_over_untrained_router": 0.609375,
+      "seed": 1,
+      "untrained_router": {
+        "accuracy": 0.390625,
+        "accuracy_given_hit": 1.0,
+        "accuracy_given_miss": 0.22,
+        "addresses_probed": 1536,
+        "correct": 100,
+        "correct_hit_contingency_by_layer": [
+          {
+            "accuracy_given_hit": 0.32653061224489793,
+            "accuracy_given_miss": 0.43037974683544306,
+            "conserved": true,
+            "hit_correct": 32,
+            "hit_wrong": 66,
+            "layer": 0,
+            "miss_correct": 68,
+            "miss_wrong": 90,
+            "target_block_hit_rate": 0.3828125,
+            "target_block_hits": 98,
+            "target_block_total": 256
+          },
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": 0.22,
+            "conserved": true,
+            "hit_correct": 56,
+            "hit_wrong": 0,
+            "layer": 1,
+            "miss_correct": 44,
+            "miss_wrong": 156,
+            "target_block_hit_rate": 0.21875,
+            "target_block_hits": 56,
+            "target_block_total": 256
+          }
+        ],
+        "forced_target": false,
+        "overflow_count": 0,
+        "posting_slots_materialized": 49152,
+        "remote_selected_blocks": 2,
+        "search_rows": 768,
+        "selected_mask_oracle_max_error": 9.5367431640625e-07,
+        "target_block_hit_rate": 0.21875,
+        "target_block_hit_rate_by_layer": [
+          0.3828125,
+          0.21875
+        ],
+        "target_block_hits": 56,
+        "target_block_total": 256,
+        "total": 256,
+        "valid_posting_entries": 1710
+      }
+    },
+    {
+      "all_eligible_gain": -0.09375,
+      "all_eligible_trained": {
+        "accuracy": 0.88671875,
+        "accuracy_given_hit": 0.88671875,
+        "accuracy_given_miss": null,
+        "addresses_probed": 0,
+        "correct": 227,
+        "correct_hit_contingency_by_layer": [
+          {
+            "accuracy_given_hit": 0.88671875,
+            "accuracy_given_miss": null,
+            "conserved": true,
+            "hit_correct": 227,
+            "hit_wrong": 29,
+            "layer": 0,
+            "miss_correct": 0,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 1.0,
+            "target_block_hits": 256,
+            "target_block_total": 256
+          },
+          {
+            "accuracy_given_hit": 0.88671875,
+            "accuracy_given_miss": null,
+            "conserved": true,
+            "hit_correct": 227,
+            "hit_wrong": 29,
+            "layer": 1,
+            "miss_correct": 0,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 1.0,
+            "target_block_hits": 256,
+            "target_block_total": 256
+          }
+        ],
+        "forced_target": false,
+        "overflow_count": 0,
+        "posting_slots_materialized": 49152,
+        "remote_selected_blocks": 64,
+        "search_rows": 0,
+        "selected_mask_oracle_max_error": 2.1457672119140625e-06,
+        "target_block_hit_rate": 1.0,
+        "target_block_hit_rate_by_layer": [
+          1.0,
+          1.0
+        ],
+        "target_block_hits": 256,
+        "target_block_total": 256,
+        "total": 256,
+        "valid_posting_entries": 0
+      },
+      "dense_donor": {
+        "accuracy": 1.0,
+        "accuracy_given_hit": 1.0,
+        "accuracy_given_miss": null,
+        "addresses_probed": 0,
+        "correct": 256,
+        "correct_hit_contingency_by_layer": [
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": null,
+            "conserved": true,
+            "hit_correct": 256,
+            "hit_wrong": 0,
+            "layer": 0,
+            "miss_correct": 0,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 1.0,
+            "target_block_hits": 256,
+            "target_block_total": 256
+          },
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": null,
+            "conserved": true,
+            "hit_correct": 256,
+            "hit_wrong": 0,
+            "layer": 1,
+            "miss_correct": 0,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 1.0,
+            "target_block_hits": 256,
+            "target_block_total": 256
+          }
+        ],
+        "forced_target": false,
+        "overflow_count": 0,
+        "posting_slots_materialized": 49152,
+        "remote_selected_blocks": 64,
+        "search_rows": 0,
+        "selected_mask_oracle_max_error": 1.9073486328125e-06,
+        "target_block_hit_rate": 1.0,
+        "target_block_hit_rate_by_layer": [
+          1.0,
+          1.0
+        ],
+        "target_block_hits": 256,
+        "target_block_total": 256,
+        "total": 256,
+        "valid_posting_entries": 0
+      },
+      "forced_target_gain": 0.01953125,
+      "forced_target_r2": {
+        "accuracy": 1.0,
+        "accuracy_given_hit": 1.0,
+        "accuracy_given_miss": null,
+        "addresses_probed": 1536,
+        "correct": 256,
+        "correct_hit_contingency_by_layer": [
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": null,
+            "conserved": true,
+            "hit_correct": 256,
+            "hit_wrong": 0,
+            "layer": 0,
+            "miss_correct": 0,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 1.0,
+            "target_block_hits": 256,
+            "target_block_total": 256
+          },
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": null,
+            "conserved": true,
+            "hit_correct": 256,
+            "hit_wrong": 0,
+            "layer": 1,
+            "miss_correct": 0,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 1.0,
+            "target_block_hits": 256,
+            "target_block_total": 256
+          }
+        ],
+        "forced_target": true,
+        "overflow_count": 0,
+        "posting_slots_materialized": 49152,
+        "remote_selected_blocks": 2,
+        "search_rows": 768,
+        "selected_mask_oracle_max_error": 1.430511474609375e-06,
+        "target_block_hit_rate": 1.0,
+        "target_block_hit_rate_by_layer": [
+          1.0,
+          1.0
+        ],
+        "target_block_hits": 256,
+        "target_block_total": 256,
+        "total": 256,
+        "valid_posting_entries": 1642
+      },
+      "learned_r2": {
+        "accuracy": 0.98046875,
+        "accuracy_given_hit": 1.0,
+        "accuracy_given_miss": 0.6666666666666666,
+        "addresses_probed": 1536,
+        "correct": 251,
+        "correct_hit_contingency_by_layer": [
+          {
+            "accuracy_given_hit": 0.9781659388646288,
+            "accuracy_given_miss": 1.0,
+            "conserved": true,
+            "hit_correct": 224,
+            "hit_wrong": 5,
+            "layer": 0,
+            "miss_correct": 27,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 0.89453125,
+            "target_block_hits": 229,
+            "target_block_total": 256
+          },
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": 0.6666666666666666,
+            "conserved": true,
+            "hit_correct": 241,
+            "hit_wrong": 0,
+            "layer": 1,
+            "miss_correct": 10,
+            "miss_wrong": 5,
+            "target_block_hit_rate": 0.94140625,
+            "target_block_hits": 241,
+            "target_block_total": 256
+          }
+        ],
+        "forced_target": false,
+        "overflow_count": 0,
+        "posting_slots_materialized": 49152,
+        "remote_selected_blocks": 2,
+        "search_rows": 768,
+        "selected_mask_oracle_max_error": 1.430511474609375e-06,
+        "target_block_hit_rate": 0.94140625,
+        "target_block_hit_rate_by_layer": [
+          0.89453125,
+          0.94140625
+        ],
+        "target_block_hits": 241,
+        "target_block_total": 256,
+        "total": 256,
+        "valid_posting_entries": 1642
+      },
+      "local_only": {
+        "accuracy": 0.171875,
+        "accuracy_given_hit": null,
+        "accuracy_given_miss": 0.171875,
+        "addresses_probed": 0,
+        "correct": 44,
+        "correct_hit_contingency_by_layer": [
+          {
+            "accuracy_given_hit": null,
+            "accuracy_given_miss": 0.171875,
+            "conserved": true,
+            "hit_correct": 0,
+            "hit_wrong": 0,
+            "layer": 0,
+            "miss_correct": 44,
+            "miss_wrong": 212,
+            "target_block_hit_rate": 0.0,
+            "target_block_hits": 0,
+            "target_block_total": 256
+          },
+          {
+            "accuracy_given_hit": null,
+            "accuracy_given_miss": 0.171875,
+            "conserved": true,
+            "hit_correct": 0,
+            "hit_wrong": 0,
+            "layer": 1,
+            "miss_correct": 44,
+            "miss_wrong": 212,
+            "target_block_hit_rate": 0.0,
+            "target_block_hits": 0,
+            "target_block_total": 256
+          }
+        ],
+        "forced_target": false,
+        "overflow_count": 0,
+        "posting_slots_materialized": 0,
+        "remote_selected_blocks": 0,
+        "search_rows": 0,
+        "selected_mask_oracle_max_error": 5.960464477539062e-07,
+        "target_block_hit_rate": 0.0,
+        "target_block_hit_rate_by_layer": [
+          0.0,
+          0.0
+        ],
+        "target_block_hits": 0,
+        "target_block_total": 256,
+        "total": 256,
+        "valid_posting_entries": 0
+      },
+      "margin_over_local": 0.80859375,
+      "margin_over_untrained_router": 0.30078125,
+      "seed": 2,
+      "untrained_router": {
+        "accuracy": 0.6796875,
+        "accuracy_given_hit": 0.9829059829059829,
+        "accuracy_given_miss": 0.4244604316546763,
+        "addresses_probed": 1536,
+        "correct": 174,
+        "correct_hit_contingency_by_layer": [
+          {
+            "accuracy_given_hit": 0.7926829268292683,
+            "accuracy_given_miss": 0.6264367816091954,
+            "conserved": true,
+            "hit_correct": 65,
+            "hit_wrong": 17,
+            "layer": 0,
+            "miss_correct": 109,
+            "miss_wrong": 65,
+            "target_block_hit_rate": 0.3203125,
+            "target_block_hits": 82,
+            "target_block_total": 256
+          },
+          {
+            "accuracy_given_hit": 0.9829059829059829,
+            "accuracy_given_miss": 0.4244604316546763,
+            "conserved": true,
+            "hit_correct": 115,
+            "hit_wrong": 2,
+            "layer": 1,
+            "miss_correct": 59,
+            "miss_wrong": 80,
+            "target_block_hit_rate": 0.45703125,
+            "target_block_hits": 117,
+            "target_block_total": 256
+          }
+        ],
+        "forced_target": false,
+        "overflow_count": 0,
+        "posting_slots_materialized": 49152,
+        "remote_selected_blocks": 2,
+        "search_rows": 768,
+        "selected_mask_oracle_max_error": 1.430511474609375e-06,
+        "target_block_hit_rate": 0.45703125,
+        "target_block_hit_rate_by_layer": [
+          0.3203125,
+          0.45703125
+        ],
+        "target_block_hits": 117,
+        "target_block_total": 256,
+        "total": 256,
+        "valid_posting_entries": 1314
+      }
+    },
+    {
+      "all_eligible_gain": 0.0,
+      "all_eligible_trained": {
+        "accuracy": 1.0,
+        "accuracy_given_hit": 1.0,
+        "accuracy_given_miss": null,
+        "addresses_probed": 0,
+        "correct": 256,
+        "correct_hit_contingency_by_layer": [
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": null,
+            "conserved": true,
+            "hit_correct": 256,
+            "hit_wrong": 0,
+            "layer": 0,
+            "miss_correct": 0,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 1.0,
+            "target_block_hits": 256,
+            "target_block_total": 256
+          },
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": null,
+            "conserved": true,
+            "hit_correct": 256,
+            "hit_wrong": 0,
+            "layer": 1,
+            "miss_correct": 0,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 1.0,
+            "target_block_hits": 256,
+            "target_block_total": 256
+          }
+        ],
+        "forced_target": false,
+        "overflow_count": 0,
+        "posting_slots_materialized": 49152,
+        "remote_selected_blocks": 64,
+        "search_rows": 0,
+        "selected_mask_oracle_max_error": 9.238719940185547e-07,
+        "target_block_hit_rate": 1.0,
+        "target_block_hit_rate_by_layer": [
+          1.0,
+          1.0
+        ],
+        "target_block_hits": 256,
+        "target_block_total": 256,
+        "total": 256,
+        "valid_posting_entries": 0
+      },
+      "dense_donor": {
+        "accuracy": 1.0,
+        "accuracy_given_hit": 1.0,
+        "accuracy_given_miss": null,
+        "addresses_probed": 0,
+        "correct": 256,
+        "correct_hit_contingency_by_layer": [
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": null,
+            "conserved": true,
+            "hit_correct": 256,
+            "hit_wrong": 0,
+            "layer": 0,
+            "miss_correct": 0,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 1.0,
+            "target_block_hits": 256,
+            "target_block_total": 256
+          },
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": null,
+            "conserved": true,
+            "hit_correct": 256,
+            "hit_wrong": 0,
+            "layer": 1,
+            "miss_correct": 0,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 1.0,
+            "target_block_hits": 256,
+            "target_block_total": 256
+          }
+        ],
+        "forced_target": false,
+        "overflow_count": 0,
+        "posting_slots_materialized": 49152,
+        "remote_selected_blocks": 64,
+        "search_rows": 0,
+        "selected_mask_oracle_max_error": 8.419156074523926e-07,
+        "target_block_hit_rate": 1.0,
+        "target_block_hit_rate_by_layer": [
+          1.0,
+          1.0
+        ],
+        "target_block_hits": 256,
+        "target_block_total": 256,
+        "total": 256,
+        "valid_posting_entries": 0
+      },
+      "forced_target_gain": 0.0,
+      "forced_target_r2": {
+        "accuracy": 1.0,
+        "accuracy_given_hit": 1.0,
+        "accuracy_given_miss": null,
+        "addresses_probed": 1536,
+        "correct": 256,
+        "correct_hit_contingency_by_layer": [
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": null,
+            "conserved": true,
+            "hit_correct": 256,
+            "hit_wrong": 0,
+            "layer": 0,
+            "miss_correct": 0,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 1.0,
+            "target_block_hits": 256,
+            "target_block_total": 256
+          },
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": null,
+            "conserved": true,
+            "hit_correct": 256,
+            "hit_wrong": 0,
+            "layer": 1,
+            "miss_correct": 0,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 1.0,
+            "target_block_hits": 256,
+            "target_block_total": 256
+          }
+        ],
+        "forced_target": true,
+        "overflow_count": 0,
+        "posting_slots_materialized": 49152,
+        "remote_selected_blocks": 2,
+        "search_rows": 768,
+        "selected_mask_oracle_max_error": 1.1920928955078125e-06,
+        "target_block_hit_rate": 1.0,
+        "target_block_hit_rate_by_layer": [
+          1.0,
+          1.0
+        ],
+        "target_block_hits": 256,
+        "target_block_total": 256,
+        "total": 256,
+        "valid_posting_entries": 2075
+      },
+      "learned_r2": {
+        "accuracy": 1.0,
+        "accuracy_given_hit": 1.0,
+        "accuracy_given_miss": null,
+        "addresses_probed": 1536,
+        "correct": 256,
+        "correct_hit_contingency_by_layer": [
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": null,
+            "conserved": true,
+            "hit_correct": 256,
+            "hit_wrong": 0,
+            "layer": 0,
+            "miss_correct": 0,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 1.0,
+            "target_block_hits": 256,
+            "target_block_total": 256
+          },
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": null,
+            "conserved": true,
+            "hit_correct": 256,
+            "hit_wrong": 0,
+            "layer": 1,
+            "miss_correct": 0,
+            "miss_wrong": 0,
+            "target_block_hit_rate": 1.0,
+            "target_block_hits": 256,
+            "target_block_total": 256
+          }
+        ],
+        "forced_target": false,
+        "overflow_count": 0,
+        "posting_slots_materialized": 49152,
+        "remote_selected_blocks": 2,
+        "search_rows": 768,
+        "selected_mask_oracle_max_error": 1.1920928955078125e-06,
+        "target_block_hit_rate": 1.0,
+        "target_block_hit_rate_by_layer": [
+          1.0,
+          1.0
+        ],
+        "target_block_hits": 256,
+        "target_block_total": 256,
+        "total": 256,
+        "valid_posting_entries": 2075
+      },
+      "local_only": {
+        "accuracy": 0.21875,
+        "accuracy_given_hit": null,
+        "accuracy_given_miss": 0.21875,
+        "addresses_probed": 0,
+        "correct": 56,
+        "correct_hit_contingency_by_layer": [
+          {
+            "accuracy_given_hit": null,
+            "accuracy_given_miss": 0.21875,
+            "conserved": true,
+            "hit_correct": 0,
+            "hit_wrong": 0,
+            "layer": 0,
+            "miss_correct": 56,
+            "miss_wrong": 200,
+            "target_block_hit_rate": 0.0,
+            "target_block_hits": 0,
+            "target_block_total": 256
+          },
+          {
+            "accuracy_given_hit": null,
+            "accuracy_given_miss": 0.21875,
+            "conserved": true,
+            "hit_correct": 0,
+            "hit_wrong": 0,
+            "layer": 1,
+            "miss_correct": 56,
+            "miss_wrong": 200,
+            "target_block_hit_rate": 0.0,
+            "target_block_hits": 0,
+            "target_block_total": 256
+          }
+        ],
+        "forced_target": false,
+        "overflow_count": 0,
+        "posting_slots_materialized": 0,
+        "remote_selected_blocks": 0,
+        "search_rows": 0,
+        "selected_mask_oracle_max_error": 3.5762786865234375e-07,
+        "target_block_hit_rate": 0.0,
+        "target_block_hit_rate_by_layer": [
+          0.0,
+          0.0
+        ],
+        "target_block_hits": 0,
+        "target_block_total": 256,
+        "total": 256,
+        "valid_posting_entries": 0
+      },
+      "margin_over_local": 0.78125,
+      "margin_over_untrained_router": 0.41015625,
+      "seed": 3,
+      "untrained_router": {
+        "accuracy": 0.58984375,
+        "accuracy_given_hit": 1.0,
+        "accuracy_given_miss": 0.4696969696969697,
+        "addresses_probed": 1536,
+        "correct": 151,
+        "correct_hit_contingency_by_layer": [
+          {
+            "accuracy_given_hit": 0.8354430379746836,
+            "accuracy_given_miss": 0.480225988700565,
+            "conserved": true,
+            "hit_correct": 66,
+            "hit_wrong": 13,
+            "layer": 0,
+            "miss_correct": 85,
+            "miss_wrong": 92,
+            "target_block_hit_rate": 0.30859375,
+            "target_block_hits": 79,
+            "target_block_total": 256
+          },
+          {
+            "accuracy_given_hit": 1.0,
+            "accuracy_given_miss": 0.4696969696969697,
+            "conserved": true,
+            "hit_correct": 58,
+            "hit_wrong": 0,
+            "layer": 1,
+            "miss_correct": 93,
+            "miss_wrong": 105,
+            "target_block_hit_rate": 0.2265625,
+            "target_block_hits": 58,
+            "target_block_total": 256
+          }
+        ],
+        "forced_target": false,
+        "overflow_count": 0,
+        "posting_slots_materialized": 49152,
+        "remote_selected_blocks": 2,
+        "search_rows": 768,
+        "selected_mask_oracle_max_error": 7.152557373046875e-07,
+        "target_block_hit_rate": 0.2265625,
+        "target_block_hit_rate_by_layer": [
+          0.30859375,
+          0.2265625
+        ],
+        "target_block_hits": 58,
+        "target_block_total": 256,
+        "total": 256,
+        "valid_posting_entries": 1521
+      }
+    }
+  ],
+  "summary": {
+    "contingencies_conserved": true,
+    "forced_target_complete": true,
+    "maximum_selected_mask_oracle_error": 1.430511474609375e-06,
+    "mean_all_eligible_gain": -0.03125,
+    "mean_all_eligible_trained_accuracy": 0.9622395833333334,
+    "mean_dense_donor_accuracy": 1.0,
+    "mean_forced_target_gain": 0.006510416666666667,
+    "mean_forced_target_r2_accuracy": 1.0,
+    "mean_learned_r2_accuracy": 0.9934895833333334,
+    "mean_target_block_hit_rate": 0.98046875,
+    "minimum_all_eligible_trained_accuracy": 0.88671875,
+    "minimum_dense_donor_accuracy": 1.0,
+    "minimum_forced_target_r2_accuracy": 1.0,
+    "minimum_learned_r2_accuracy": 0.98046875,
+    "minimum_margin_over_local": 0.78125,
+    "minimum_margin_over_untrained_router": 0.30078125,
+    "minimum_target_block_hit_rate": 0.94140625,
+    "non_bypass": true,
+    "zero_overflow": true
+  }
+}

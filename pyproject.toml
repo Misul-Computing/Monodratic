@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "monodratic"
+version = "0.1.0"
+description = "Stateless sparse attention with learned product-hash routing"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+authors = [{ name = "Deyan Todorov" }]
+dependencies = ["torch>=2"]
+
+[project.urls]
+Homepage = "https://github.com/Misul-Computing/Monodratic"
+Repository = "https://github.com/Misul-Computing/Monodratic"
+
+[dependency-groups]
+test = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+filterwarnings = ["ignore:Failed to initialize NumPy:UserWarning"]
